@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – Budget Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="#dashboard">Budget Tracker</a>
+      <nav aria-label="Main">
+        <a href="#dashboard" data-nav="dashboard">Dashboard</a>
+        <a href="#add" data-nav="add">Add Transaction</a>
+        <a href="#reports" data-nav="reports">Reports</a>
+        <a href="#categories" data-nav="categories">Categories</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ================= Dashboard ================= -->
+    <div class="view" id="view-dashboard">
+      <section class="hero" aria-labelledby="balance-label">
+        <div class="hero-label" id="balance-label">Current balance (up to today)</div>
+        <div class="hero-balance" id="balance" aria-live="polite">HK$0.00</div>
+        <div class="split" role="img" aria-label="Income compared with expenses">
+          <span class="in" id="bar-in" style="width:0"></span>
+          <span class="out" id="bar-out" style="width:0"></span>
+        </div>
+        <div class="stats">
+          <div class="stat in"><small>Total income</small><strong id="total-income">HK$0.00</strong></div>
+          <div class="stat out"><small>Total expenses</small><strong id="total-expense">HK$0.00</strong></div>
+        </div>
+        <p class="hero-note" id="upcoming" hidden></p>
+      </section>
+
+      <section class="panel" aria-labelledby="tx-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="tx-heading">Transactions</h2>
+            <small class="sub" id="count">0 entries</small>
+          </div>
+          <div class="seg" id="filters" role="group" aria-label="Filter transactions">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="income" aria-pressed="false">Income</button>
+            <button type="button" data-filter="expense" aria-pressed="false">Expenses</button>
+          </div>
+        </div>
+        <ul class="tx-list" id="tx-list"></ul>
+        <div class="pager" id="tx-pager" hidden>
+          <button type="button" id="tx-prev" aria-label="Previous page">&lsaquo; Prev</button>
+          <span id="tx-page-info"></span>
+          <button type="button" id="tx-next" aria-label="Next page">Next &rsaquo;</button>
+        </div>
+      </section>
+
+      <!-- Calendar (same page as the dashboard) -->
+      <section class="cal-section" aria-labelledby="cal-heading">
+        <div class="page-title" style="margin-bottom:1rem">
+          <h2 id="cal-heading" style="font-size:1.6rem">Calendar</h2>
+          <p>See what happens on each day. Select a day to view, edit or add transactions.</p>
+        </div>
+        <div class="month-nav" id="cal-nav">
+          <button type="button" data-step="-1" aria-label="Previous month">&lsaquo;</button>
+          <span class="month-label" aria-live="polite"></span>
+          <button type="button" data-step="1" aria-label="Next month">&rsaquo;</button>
+          <button type="button" class="today" data-today>This month</button>
+        </div>
+        <div class="stats" style="margin-top:0">
+          <div class="stat in"><small>Income this month</small><strong id="cal-income">HK$0.00</strong></div>
+          <div class="stat out"><small>Expenses this month</small><strong id="cal-expense">HK$0.00</strong></div>
+          <div class="stat net"><small>Net</small><strong id="cal-net">HK$0.00</strong></div>
+        </div>
+        <div class="cal-layout">
+          <section class="panel" aria-label="Month calendar">
+            <div class="cal" id="cal-grid"></div>
+          </section>
+          <section class="panel" aria-labelledby="day-title">
+            <div class="panel-head">
+              <h2 id="day-title">Selected day</h2>
+            </div>
+            <ul class="tx-list" id="day-list"></ul>
+            <button type="button" class="btn small" id="day-add" style="margin-top:1rem">Add transaction</button>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= Add / edit ================= -->
+    <div class="view" id="view-add" hidden>
+      <div class="page-title">
+        <h1 id="add-title">Add a transaction</h1>
+        <p id="add-sub">Record money coming in or going out. Future dates are allowed.</p>
+      </div>
+      <div class="add-layout">
+        <form class="panel" id="tx-form" novalidate>
+          <div class="editing-banner" id="editing-banner" hidden>You are editing an existing transaction.</div>
+          <fieldset class="field">
+            <legend>Type</legend>
+            <div class="type-switch">
+              <input type="radio" name="type" id="type-expense" value="expense" checked>
+              <label for="type-expense">Expense</label>
+              <input type="radio" name="type" id="type-income" value="income">
+              <label for="type-income">Income</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="amount">Amount</label>
+            <div class="amount-wrap">
+              <span aria-hidden="true">HK$</span>
+              <input type="text" id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="amount-hint err-amount" aria-invalid="false">
+            </div>
+            <span class="hint" id="amount-hint"></span>
+            <span class="error" id="err-amount" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="date">Date</label>
+            <input type="date" id="date" min="2000-01-01" max="2100-12-31" aria-describedby="date-hint err-date" aria-invalid="false">
+            <span class="hint" id="date-hint"></span>
+            <span class="error" id="err-date" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" aria-describedby="err-category" aria-invalid="false"></select>
+            <span class="error" id="err-category" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="note">Note <span class="optional">(optional)</span></label>
+            <input type="text" id="note" autocomplete="off" placeholder="e.g. Lunch with Sam" aria-describedby="note-count err-note">
+            <span class="hint" id="note-count">0/60</span>
+            <span class="error" id="err-note" role="alert"></span>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn" type="submit" id="submit-btn">Add transaction</button>
+            <button class="btn ghost" type="button" id="cancel-btn" hidden>Cancel</button>
+          </div>
+        </form>
+
+        <section class="panel" aria-labelledby="recent-heading">
+          <div class="panel-head"><h2 id="recent-heading">Latest entries</h2><a href="#dashboard">View all</a></div>
+          <ul class="tx-list" id="recent-list"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- ================= Reports ================= -->
+    <div class="view" id="view-reports" hidden>
+      <div class="page-title">
+        <h1>Monthly report</h1>
+        <p>Income and spending by category. Hover or tap a slice for details, and click a legend item to hide it.</p>
+      </div>
+      <div class="month-nav" id="rep-nav">
+        <button type="button" data-step="-1" aria-label="Previous month">&lsaquo;</button>
+        <span class="month-label" aria-live="polite"></span>
+        <button type="button" data-step="1" aria-label="Next month">&rsaquo;</button>
+        <button type="button" class="today" data-today>This month</button>
+      </div>
+      <div class="stats" style="margin-top:0">
+        <div class="stat in"><small>Income</small><strong id="rep-income">HK$0.00</strong></div>
+        <div class="stat out"><small>Expenses</small><strong id="rep-expense">HK$0.00</strong></div>
+        <div class="stat net"><small>Net</small><strong id="rep-net">HK$0.00</strong></div>
+      </div>
+
+      <div class="report-grid">
+        <section class="panel" aria-labelledby="exp-h">
+          <h2 id="exp-h">Expenses by category</h2>
+          <p class="report-total"><strong id="exp-total">HK$0.00</strong><span id="exp-note"></span></p>
+          <div class="chart-box" id="exp-box"><canvas id="exp-pie" role="img" aria-label="Pie chart of expenses by category"></canvas></div>
+          <ul class="breakdown" id="exp-list"></ul>
+        </section>
+        <section class="panel" aria-labelledby="inc-h">
+          <h2 id="inc-h">Income by category</h2>
+          <p class="report-total"><strong id="inc-total">HK$0.00</strong><span id="inc-note"></span></p>
+          <div class="chart-box" id="inc-box"><canvas id="inc-pie" role="img" aria-label="Pie chart of income by category"></canvas></div>
+          <ul class="breakdown" id="inc-list"></ul>
+        </section>
+      </div>
+
+      <section class="panel mt" aria-labelledby="ov-h">
+        <h2 id="ov-h" style="margin-bottom:.8rem">All months</h2>
+        <div class="table-wrap" id="overview"></div>
+      </section>
+    </div>
+
+    <!-- ================= Categories ================= -->
+    <div class="view" id="view-categories" hidden>
+      <div class="page-title">
+        <h1>Categories</h1>
+        <p>Rename, recolour, add or remove categories. Changes apply to your existing transactions and reports.</p>
+      </div>
+      <div class="cat-cols">
+        <section class="panel" aria-labelledby="cat-exp-h">
+          <h2 id="cat-exp-h" style="margin-bottom:.8rem">Expense categories</h2>
+          <ul class="cat-list" id="cat-list-expense"></ul>
+          <form class="cat-add" data-type="expense" novalidate>
+            <input type="text" maxlength="20" placeholder="New expense category" aria-label="New expense category name">
+            <input type="color" value="#3340c9" aria-label="Colour for new expense category">
+            <button class="btn small" type="submit">Add</button>
+          </form>
+          <span class="error" role="alert"></span>
+        </section>
+        <section class="panel" aria-labelledby="cat-inc-h">
+          <h2 id="cat-inc-h" style="margin-bottom:.8rem">Income categories</h2>
+          <ul class="cat-list" id="cat-list-income"></ul>
+          <form class="cat-add" data-type="income" novalidate>
+            <input type="text" maxlength="20" placeholder="New income category" aria-label="New income category name">
+            <input type="color" value="#14855a" aria-label="Colour for new income category">
+            <button class="btn small" type="submit">Add</button>
+          </form>
+          <span class="error" role="alert"></span>
+        </section>
+      </div>
+      <p class="sub" style="margin-top:1rem">Deleting a category moves its transactions to “Other”. “Other” can be recoloured but not renamed or deleted.</p>
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
